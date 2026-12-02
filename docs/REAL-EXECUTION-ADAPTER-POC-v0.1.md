@@ -19,3 +19,9 @@ Current status: design boundary only. Manifest approval binding, executor implem
 AgFlow-SupAss schema v0.5 now stores the canonical execution manifest and binds its SHA-256 digest to Gate approval. The AgFlow core/receiver suite passed 23/23 tests, and the existing AgFlow database migrated to v0.5 with SQLite integrity_check = ok. The Worker still does not consume or execute the manifest; real execution remains pending.
 
 AgFlow manifest-binding implementation is available on branch `poc/core-runtime-v0.3`, commit `8fefa6d`. This does not yet enable real task execution: Worker-side digest verification and private Desktop Commander MCP execution remain pending.
+
+## AgFlow Worker execution checkpoint
+
+AgFlow-SupAss now implements a manifest-bound one-shot execution path. The Worker uses separate private MCP stdio children for AgChatSupAss event transport and Desktop Commander execution. AgChatSupAss remains only the context/event adapter; it is not the executor.
+
+Worker/manifest integration tests pass using a mock Desktop Commander MCP server, including successful test execution, digest-tamper rejection, missing approval rejection and failed-test blocking. Actual Desktop Commander tool schemas were discovered, but no real task has been executed through the actual Desktop Commander child. The first real task requires explicit approval of its exact manifest digest. Auto Execute remains OFF.
