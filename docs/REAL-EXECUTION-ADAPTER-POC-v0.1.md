@@ -13,3 +13,9 @@ Before real execution, AgFlow must persist an immutable task manifest and bind i
 **Antigravity is unrelated to AgChatSupAss and explicitly out of scope.** No Antigravity component is to be invoked or integrated.
 
 Current status: design boundary only. Manifest approval binding, executor implementation and real coding task remain NOT IMPLEMENTED/NOT TESTED.
+
+## Latest implementation checkpoint
+
+AgFlow-SupAss schema v0.5 now stores the canonical execution manifest and binds its SHA-256 digest to Gate approval. The AgFlow core/receiver suite passed 23/23 tests, and the existing AgFlow database migrated to v0.5 with SQLite integrity_check = ok. The Worker still does not consume or execute the manifest; real execution remains pending.
+
+AgFlow manifest-binding implementation is available on branch `poc/core-runtime-v0.3`, commit `8fefa6d`. This does not yet enable real task execution: Worker-side digest verification and private Desktop Commander MCP execution remain pending.

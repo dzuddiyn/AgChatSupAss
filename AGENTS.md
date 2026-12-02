@@ -91,3 +91,9 @@ Detailed procedure: [docs/AGCHAT-WORKING-METHOD.md](docs/AGCHAT-WORKING-METHOD.m
 - Auto Execute OFF; no persistent Worker, scheduler, arbitrary shell, browser automation, network access, credential access, package installation or automatic retry.
 - Antigravity is explicitly unrelated and excluded from this project.
 - Status: design boundary recorded only. Manifest binding and real task execution remain NOT IMPLEMENTED/NOT TESTED.
+
+## AgFlow manifest-binding integration status
+
+AgFlow-SupAss schema v0.5 now persists a canonical execution manifest and binds its SHA-256 digest to Gate approval. Manifest submission and approval tests pass. This is only the control-plane prerequisite: the AgFlow Worker does not yet consume or execute the manifest. Do not claim real execution or run the coding fixture until Worker-side digest verification and the private Desktop Commander MCP executor are implemented and tested.
+
+AgFlow implementation checkpoint (2 Dec 2026): commit `8fefa6d` adds schema v0.5 execution-manifest persistence and SHA-256-bound Gate approval. AgFlow core/receiver tests: 23/23 PASS; existing DB migration and SQLite integrity check PASS. The Worker still does not execute manifests. Keep the executor boundary and status accurate.
