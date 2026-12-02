@@ -85,3 +85,10 @@ This proves local context handling, durable event creation, outbox recovery and 
 ## Next integration step
 
 Implement the AgFlow-side event receiver/ingestion API and Worker bridge. The Worker must read the adapter outbox, submit the unchanged event to AgFlow, wait for AgFlow's durable ACK, and only then call `agchat_flow_ack`. Test lost ACK and duplicate replay before any live execution is connected.
+
+
+## AgFlow-Owned Worker integration
+
+Verified on dzu-miniPC: AgFlow Worker starts this adapter as a private MCP stdio child and invokes the outbox and ACK tools. The Worker never writes an ACK based on assumption; it uses the event_id and ack_status returned by the AgFlow receiver. If the receiver call or response is uncertain, the adapter outbox is not acknowledged.
+
+The Worker requires an already-approved Gate, claims through AgFlow's existing lease/fencing primitive, and processes at most one matching event. It does not mark Gate completion or launch any execution process.
