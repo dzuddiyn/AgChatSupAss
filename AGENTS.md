@@ -52,6 +52,8 @@ Detailed procedure: [docs/AGCHAT-WORKING-METHOD.md](docs/AGCHAT-WORKING-METHOD.m
 - Inspect current process, port, ledger and file state before any side-effecting action. Never rerun a fixture because a response is delayed or ambiguous; inspect its original PID, output, ledger and proof first.
 - AgFlow adapter PoC v0.1 now exists in `src/agchat-flow-adapter-core.mjs` and `src/agchat-flow-adapter-mcp.mjs`. It persists contract v1.0 events to a local SQLite outbox but has no AgFlow receiver or task executor. Keep this MCP server private to a future AgFlow-owned Worker; do not add it to the general SuperAssistant proxy.
 
+- Delivery bridge tests: npm run test:delivery-bridge; full suite: npm test. The bridge tests cover ACCEPTED, lost-ACK/DUPLICATE, transport failure, and sequence-gap RETRY/recovery.
+
 ## 4. Approval and safety
 
 - **Auto Execute must remain OFF.**

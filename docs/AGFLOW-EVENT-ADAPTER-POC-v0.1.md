@@ -1,6 +1,6 @@
 # AgFlow Event Adapter PoC v0.1
 
-**Status:** Implemented locally and tested over MCP stdio. Delivery to AgFlow-SupAss is not connected.
+**Status:** Adapter and bounded local subprocess delivery bridge implemented and tested. No persistent AgFlow Worker or task executor exists.
 
 ## Purpose
 
@@ -24,6 +24,7 @@ Node.js 24 was used for the local PoC.
 npm ci
 npm test
 npm run test:mcp-smoke
+npm run test:delivery-bridge
 ```
 
 Run the adapter as a stdio child process:
@@ -68,7 +69,7 @@ ACK behaviour:
 - It does not decide Gate acceptance, rejection or completion.
 - `agchat_flow_ack` must only be called by the AgFlow-owned Worker after it receives the actual AgFlow ACK. Do not register this server in the general ChatGPT/SuperAssistant proxy configuration. The intended parent is the future AgFlow Worker, which will spawn the adapter as a private local MCP child.
 - A direct/manual call to the ACK tool is not proof that AgFlow committed an event.
-- The current adapter has no network transport, authenticated IPC, delivery loop, heartbeat scheduler, watchdog or reconnect/retry worker. Those are outside this PoC.
+- The local bridge invokes a fixed AgFlow CLI path as a child process with shell:false, sends one exact event envelope over stdin, parses the returned ACK and calls the adapter ACK handler only when the event ID and ACK status match. It does not accept arbitrary commands or start an executor. The bridge is a one-event transport primitive and test harness, not a persistent delivery loop. There is no network transport, authenticated IPC, heartbeat scheduler, watchdog or autonomous retry worker.
 - The MCP SDK and Zod dependencies are pinned in package metadata; the local Node.js runtime version should be recorded by the deployment bootstrap.
 
 ## Verification
