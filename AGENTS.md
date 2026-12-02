@@ -70,3 +70,11 @@ Detailed procedure: [docs/AGCHAT-WORKING-METHOD.md](docs/AGCHAT-WORKING-METHOD.m
 - Distinguish PASS, PARTIAL, FAIL and NOT TESTED. A proxy startup or tool discovery alone is not end-to-end proof.
 - Record exact commands/configuration where useful, file paths, tool route, exit/result status, hashes and Git commit references.
 - Update this repository's SoT when verified evidence changes the status or working method.
+
+
+## AgFlow Gate-start adapter
+
+- The AgChat adapter exposes agchat_start_gate in DRY_RUN mode only and agchat_get_execution_status for read-back.
+- Only the AgFlow-owned Worker may call it in the normal flow, after durable approval and lease claim.
+- DRY_RUN records local adapter state; it never invokes a browser, Desktop Commander, terminal, shell or coding executor.
+- Keep the adapter private to the Worker; never register it in the general SuperAssistant proxy.

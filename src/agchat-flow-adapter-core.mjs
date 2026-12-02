@@ -107,6 +107,13 @@ export function openStore(dbPath = process.env.AGCHAT_FLOW_DB_PATH ||
       created_at TEXT NOT NULL, last_ack_json TEXT,
       UNIQUE(run_id, sequence)
     );
+    CREATE TABLE IF NOT EXISTS gate_executions (
+      run_id TEXT NOT NULL, gate_id TEXT NOT NULL, attempt INTEGER NOT NULL,
+      mode TEXT NOT NULL CHECK(mode IN ('DRY_RUN')),
+      status TEXT NOT NULL CHECK(status IN ('DRY_RUN_STARTED','STOPPED')),
+      started_at TEXT NOT NULL, stopped_at TEXT,
+      PRIMARY KEY(run_id, gate_id, attempt)
+    );
     CREATE TABLE IF NOT EXISTS delivered_events (
       event_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, gate_id TEXT NOT NULL,
       attempt INTEGER NOT NULL, sequence INTEGER NOT NULL, event_type TEXT NOT NULL,
@@ -251,6 +258,59 @@ export function acknowledgeEvent(db, input) {
   }
 }
 
+
+export function startGateDryRun(db, input) {
+  validateIdentity(input);
+  if (input.mode !== "DRY_RUN") return { ok: false, error: "EXECUTION_MODE_NOT_SUPPORTED" };
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const context = db.prepare(
+      "SELECT context_json FROM contexts WHERE run_id=? AND gate_id=? AND attempt=?"
+    ).get(input.run_id, input.gate_id, input.attempt);
+    if (!context) {
+      db.exec("ROLLBACK");
+      return { ok: false, error: "RUN_CONTEXT_NOT_FOUND" };
+    }
+    const existing = db.prepare(
+      "SELECT * FROM gate_executions WHERE run_id=? AND gate_id=? AND attempt=?"
+    ).get(input.run_id, input.gate_id, input.attempt);
+    if (existing) {
+      db.exec("COMMIT");
+      return {
+        ok: true, result: "DRY_RUN_ALREADY_STARTED",
+        execution: { ...existing, executor_started: false }
+      };
+    }
+    const startedAt = nowUtc();
+    db.prepare(
+      "INSERT INTO gate_executions(run_id,gate_id,attempt,mode,status,started_at) VALUES(?,?,?,'DRY_RUN','DRY_RUN_STARTED',?)"
+    ).run(input.run_id, input.gate_id, input.attempt, startedAt);
+    db.exec("COMMIT");
+    return {
+      ok: true, result: "DRY_RUN_STARTED",
+      execution: {
+        run_id: input.run_id, gate_id: input.gate_id, attempt: input.attempt,
+        mode: "DRY_RUN", status: "DRY_RUN_STARTED", started_at: startedAt,
+        executor_started: false
+      },
+      note: "Dry-run handshake only; no browser, terminal, Desktop Commander or task executor was invoked."
+    };
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
+  }
+}
+
+export function getGateExecutionStatus(db, input) {
+  validateIdentity(input);
+  const row = db.prepare(
+    "SELECT * FROM gate_executions WHERE run_id=? AND gate_id=? AND attempt=?"
+  ).get(input.run_id, input.gate_id, input.attempt);
+  return row
+    ? { ok: true, execution: { ...row, executor_started: false } }
+    : { ok: true, result: "NOT_STARTED", execution: null };
+}
+
 export function getAdapterStatus(db) {
   return {
     ok: true, component: "AgChatSupAss-AgFlow-Adapter",
@@ -258,7 +318,7 @@ export function getAdapterStatus(db) {
     pending_events: db.prepare("SELECT COUNT(*) AS n FROM outbox WHERE delivery_state IN ('PENDING','RETRY')").get().n,
     rejected_events: db.prepare("SELECT COUNT(*) AS n FROM outbox WHERE delivery_state IN ('REJECTED_INVALID','REJECTED_UNSUPPORTED')").get().n,
     delivered_events: db.prepare("SELECT COUNT(*) AS n FROM delivered_events").get().n,
-    execution_enabled: false, transport_connected: false
+    execution_enabled: false, dry_run_adapter_enabled: true, transport_connected: false
   };
 }
 export function closeStore(db) { db.close(); }

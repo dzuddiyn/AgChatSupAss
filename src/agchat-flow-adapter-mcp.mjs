@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import {
   openStore, closeStore, setRunContext, emitEvent,
-  listOutbox, acknowledgeEvent, getAdapterStatus
+  listOutbox, acknowledgeEvent, getAdapterStatus, startGateDryRun, getGateExecutionStatus
 } from "./agchat-flow-adapter-core.mjs";
 
 const db = openStore();
@@ -63,6 +63,25 @@ server.registerTool("agchat_flow_ack", {
     ledger_sequence: z.number().int().positive().optional()
   }
 }, safe(args => acknowledgeEvent(db, args)));
+
+server.registerTool("agchat_start_gate", {
+  description: "Accept an AgFlow-authorized Gate start request in DRY_RUN mode only. Records a local dry-run handshake; it never launches an executor or browser action.",
+  inputSchema: {
+    run_id: z.string().min(1),
+    gate_id: z.string().min(1),
+    attempt: z.number().int().positive(),
+    mode: z.literal("DRY_RUN")
+  }
+}, safe(args => startGateDryRun(db, args)));
+
+server.registerTool("agchat_get_execution_status", {
+  description: "Read the dry-run execution adapter state for one Run/Gate/attempt. No executor is launched.",
+  inputSchema: {
+    run_id: z.string().min(1),
+    gate_id: z.string().min(1),
+    attempt: z.number().int().positive()
+  }
+}, safe(args => getGateExecutionStatus(db, args)));
 
 server.registerTool("agchat_flow_status", {
   description: "Show adapter contract version and outbox/delivery counts. Execution and transport are disabled in this PoC.",

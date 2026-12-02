@@ -148,3 +148,37 @@ test("unsupported event type is rejected without outbox mutation", t => {
   assert.equal(result.error, "UNSUPPORTED_EVENT_TYPE");
   assert.equal(listOutbox(f.db).length, 0);
 });
+
+test("dry-run Gate start requires matching AgFlow context and never starts an executor", async t => {
+  const f = fixture(t);
+  const { startGateDryRun, getGateExecutionStatus } = await import("../src/agchat-flow-adapter-core.mjs");
+  const missing = startGateDryRun(f.db, {
+    run_id: "run_test_001", gate_id: "gate_test_001", attempt: 1, mode: "DRY_RUN"
+  });
+  assert.equal(missing.error, "RUN_CONTEXT_NOT_FOUND");
+  setRunContext(f.db, context());
+  const started = startGateDryRun(f.db, {
+    run_id: "run_test_001", gate_id: "gate_test_001", attempt: 1, mode: "DRY_RUN"
+  });
+  assert.equal(started.result, "DRY_RUN_STARTED");
+  assert.equal(started.execution.status, "DRY_RUN_STARTED");
+  assert.equal(started.execution.executor_started, false);
+  const repeated = startGateDryRun(f.db, {
+    run_id: "run_test_001", gate_id: "gate_test_001", attempt: 1, mode: "DRY_RUN"
+  });
+  assert.equal(repeated.result, "DRY_RUN_ALREADY_STARTED");
+  assert.equal(getGateExecutionStatus(f.db, {
+    run_id: "run_test_001", gate_id: "gate_test_001", attempt: 1
+  }).execution.status, "DRY_RUN_STARTED");
+});
+
+test("dry-run adapter rejects every execution mode except DRY_RUN", async t => {
+  const f = fixture(t);
+  const { startGateDryRun } = await import("../src/agchat-flow-adapter-core.mjs");
+  setRunContext(f.db, context());
+  const result = startGateDryRun(f.db, {
+    run_id: "run_test_001", gate_id: "gate_test_001", attempt: 1, mode: "EXECUTE"
+  });
+  assert.equal(result.error, "EXECUTION_MODE_NOT_SUPPORTED");
+  assert.equal(getAdapterStatus(f.db).execution_enabled, false);
+});

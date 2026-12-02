@@ -1,6 +1,6 @@
 # AgFlow Event Adapter PoC v0.1
 
-**Status:** Adapter and bounded local subprocess delivery bridge implemented and tested. No persistent AgFlow Worker or task executor exists.
+**Status:** Event adapter, bounded local delivery bridge, and DRY_RUN-only Gate-start interface implemented and tested. No task executor or persistent Worker exists.
 
 ## Purpose
 
@@ -75,17 +75,18 @@ ACK behaviour:
 ## Verification
 
 Local verification on dzu-miniPC:
-- Core tests: **11 passed, 0 failed**.
-- MCP stdio smoke test: **PASS** — five tools discovered; context stored; event queued; synthetic ACK recorded; outbox drained; delivered count incremented.
+- Core tests: **13 passed, 0 failed**.
+- MCP stdio smoke test: **PASS** — seven tools discovered; context stored; event queued; synthetic ACK recorded; outbox drained; delivered count incremented.
 - Syntax checks: passed.
 - Test databases are temporary and removed by the tests.
 
 This proves local context handling, durable event creation, outbox recovery and ACK state transitions. It does **not** prove AgFlow-SupAss event ingestion, durable remote ACK, end-to-end retry, or authoritative Gate acceptance.
 
-## Next integration step
+## Gate-start adapter PoC v0.1
 
-Implement the AgFlow-side event receiver/ingestion API and Worker bridge. The Worker must read the adapter outbox, submit the unchanged event to AgFlow, wait for AgFlow's durable ACK, and only then call `agchat_flow_ack`. Test lost ACK and duplicate replay before any live execution is connected.
+The AgFlow-owned Worker now supports --action start-dry-run. After it verifies durable Gate approval and obtains the AgFlow lease, it sets the AgFlow-issued Run context and calls agchat_start_gate over private MCP stdio. The adapter records DRY_RUN_STARTED idempotently in SQLite; agchat_get_execution_status reads it back. The adapter rejects modes other than DRY_RUN.
 
+This proves the approval → Worker claim → private MCP → AgChat Gate-start handshake only. It does not prove a real coding task has started, nor does it emit a false RUN_STARTED/GATE_STARTED lifecycle event. No browser, Desktop Commander, terminal, shell command or coding executor is invoked. Actual executor integration is a separate Gate.
 
 ## AgFlow-Owned Worker integration
 

@@ -30,7 +30,8 @@ try {
   const names = listed.tools.map(t => t.name);
   for (const name of [
     "agchat_flow_set_context", "agchat_flow_emit_event",
-    "agchat_flow_outbox", "agchat_flow_ack", "agchat_flow_status"
+    "agchat_flow_outbox", "agchat_flow_ack", "agchat_flow_status",
+    "agchat_start_gate", "agchat_get_execution_status"
   ]) assert.ok(names.includes(name), "missing tool " + name);
 
   const context = parse(await client.callTool({
@@ -73,8 +74,23 @@ try {
   assert.equal(status.pending_events, 0);
   assert.equal(status.delivered_events, 1);
   assert.equal(status.execution_enabled, false);
+
+  const dryRun = parse(await client.callTool({
+    name: "agchat_start_gate",
+    arguments: {
+      run_id: "run_mcp_smoke", gate_id: "gate_mcp_smoke", attempt: 1, mode: "DRY_RUN"
+    }
+  }));
+  assert.equal(dryRun.result, "DRY_RUN_STARTED");
+  assert.equal(dryRun.execution.executor_started, false);
+  const executionStatus = parse(await client.callTool({
+    name: "agchat_get_execution_status",
+    arguments: { run_id: "run_mcp_smoke", gate_id: "gate_mcp_smoke", attempt: 1 }
+  }));
+  assert.equal(executionStatus.execution.status, "DRY_RUN_STARTED");
   console.log(JSON.stringify({ result: "PASS", tools: names, context: context.result,
-    event: queued.result, ack: ack.result, status }, null, 2));
+    event: queued.result, ack: ack.result, status, dryRun: dryRun.result,
+    executionStatus: executionStatus.execution.status }, null, 2));
 } finally {
   try { await client.close(); } catch {}
   try { await transport.close(); } catch {}
