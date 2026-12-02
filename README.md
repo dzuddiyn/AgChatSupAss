@@ -46,6 +46,7 @@ The objective is to prove that the original ChatGPT conversation can repeatedly 
 - [TEST 47 — ChatGPT long-paste threshold](docs/TEST-47-LONG-PASTE-THRESHOLD.md)
 - [AgFlow-SupAss interface contract](https://github.com/dzuddiyn/AgFlow-SupAss/blob/main/docs/INTERFACE-CONTRACT-v0.1.md)
 - [AgFlow-SupAss integration boundary](docs/AGFLOW-SUPASS-INTEGRATION.md)
+- [AgFlow event adapter PoC v0.1](docs/AGFLOW-EVENT-ADAPTER-POC-v0.1.md)
 
 ## AgChatSupAss ↔ AgFlow-SupAss boundary
 
@@ -80,7 +81,7 @@ An ACK confirms durable event receipt only. AgFlow-SupAss decides whether a Gate
 - TEST A: **PASS for the agreed V1 PoC scope, with documented limitations.** Session 0/1/2 PASS; Test 43 proxy E2E PASS; Test 44 controlled execution PASS (duplicate exit-status telemetry incomplete); Test 45 filesystem allow-list boundary PASS; Test 46 practical coding loop PASS (four unit tests, exit 0, read-back verified). Generic transport exactly-once, proxy reconnect recovery and OS-level shell isolation are not claimed. Test 47 also identified a ChatGPT composer clipboard-paste threshold: 9,999 characters remains inline, while 10,000 becomes a text attachment; use an 8,000-character conservative paste ceiling.
 - ChatCMD / CoS: **deferred unless the current validated workflow exposes a concrete gap**.
 - Permanent Xubuntu installation or SSD formatting: **not authorised by this documentation**; wait for an explicit user decision.
-- AgFlow-SupAss interface: **contract v0.1 proposed; implementation and end-to-end validation pending**.
+- AgFlow-SupAss interface: **contract v0.1 proposed; AgChat-side event adapter PoC v0.1 implemented and tested locally over MCP stdio; AgFlow receiver, Worker bridge and end-to-end validation pending**.
 
 ## Source of Truth policy
 
