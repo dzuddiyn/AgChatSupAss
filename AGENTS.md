@@ -78,3 +78,16 @@ Detailed procedure: [docs/AGCHAT-WORKING-METHOD.md](docs/AGCHAT-WORKING-METHOD.m
 - Only the AgFlow-owned Worker may call it in the normal flow, after durable approval and lease claim.
 - DRY_RUN records local adapter state; it never invokes a browser, Desktop Commander, terminal, shell or coding executor.
 - Keep the adapter private to the Worker; never register it in the general SuperAssistant proxy.
+
+## AgFlow Real Execution Adapter boundary
+
+- Canonical architecture decision: [AgFlow Real Execution Adapter PoC v0.1](docs/REAL-EXECUTION-ADAPTER-POC-v0.1.md); AgFlow-SupAss remains the canonical Gate/approval authority.
+- AgFlow Worker will spawn Desktop Commander as a private MCP stdio child; the AgChat event adapter remains a separate private child.
+- Keep both private children out of the general ChatGPT/SuperAssistant proxy configuration.
+- This Worker-to-Desktop-Commander path is distinct from the proven Test 43/46 ChatGPT → SuperAssistant proxy path; do not conflate their evidence.
+- Real execution requires an immutable task manifest whose SHA-256 digest is bound to the Gate approval. Current approver labels are audit labels, not authenticated principals.
+- Initial allowlist is limited to workspace-confined `write_file`, `read_multiple_files`, a narrow approved `start_process` test command, and `read_process_output`.
+- Use a new disposable workspace; do not claim Desktop Commander filesystem allow-lists provide OS-level shell isolation.
+- Auto Execute OFF; no persistent Worker, scheduler, arbitrary shell, browser automation, network access, credential access, package installation or automatic retry.
+- Antigravity is explicitly unrelated and excluded from this project.
+- Status: design boundary recorded only. Manifest binding and real task execution remain NOT IMPLEMENTED/NOT TESTED.
