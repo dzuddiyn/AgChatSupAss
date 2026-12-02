@@ -44,6 +44,8 @@ The database defaults to `.data/agchat-flow-adapter.sqlite` relative to the proj
 | `agchat_flow_outbox` | Read events awaiting delivery or retry |
 | `agchat_flow_ack` | Record an ACK from AgFlow; ACCEPTED/DUPLICATE archive the event and remove it from outbox |
 | `agchat_flow_status` | Show pending, rejected and delivered counts |
+| agchat_start_gate | Accept an AgFlow-authorized Gate start request in DRY_RUN mode only; records local state and launches no executor |
+| agchat_get_execution_status | Inspect the recorded DRY_RUN state for a Run/Gate/attempt |
 
 The `RUN_CONTEXT` is passed as typed MCP arguments rather than as a separate event envelope. The adapter stores the canonical identity constants and context fields.
 
